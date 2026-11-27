@@ -1,0 +1,19 @@
+RS QUIZ MANAGER – VERSIONE 2.4
+
+CONTENUTO DEL PACCHETTO
+- index.html: applicazione completa e banche dati incorporate
+- manifest.webmanifest: configurazione installazione PWA
+- sw.js: cache offline aggiornata alla versione 2.4
+- icons/: icone PWA e iPhone
+
+PUBBLICAZIONE SU GITHUB PAGES
+1. Estrai questo ZIP.
+2. Carica tutti i file e le cartelle direttamente nella radice del nuovo repository GitHub.
+3. In Settings > Pages seleziona Deploy from a branch, branch main, folder /(root).
+4. Salva e attendi la pubblicazione.
+
+AGGIORNAMENTI 2.4
+- Deduzioni logiche: banca completa di 550 quesiti numerati 1051–1600.
+- Matematica: 288 quesiti selezionati dalla stessa banca per la categoria Deduzioni logico-numeriche. Sono copie con ID distinti, così progressi e statistiche restano separati.
+- Allenamento sotto il 50%: include quesiti già visualizzati almeno una volta e con almeno una risposta registrata; seleziona quelli con percentuale di risposte corrette inferiore al 50%.
+- Chiave di salvataggio locale invariata per compatibilità con i progressi esistenti quando si usa lo stesso browser e la stessa origine. Un nuovo dominio GitHub Pages avrà invece un archivio locale separato.
