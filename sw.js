@@ -1,59 +1,21 @@
-/* RS Quiz Manager 2.5 - cache refresh and network-first HTML for GitHub Pages */
-const CACHE_NAME = 'rsqm-iphone-v2-5-sync-v2';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
-];
-
+const CACHE_NAME = 'rsqm-v2-6-shell';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(CORE_ASSETS);
-    await self.skipWaiting();
-  })());
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter(key => key.startsWith('rsqm-iphone-') && key !== CACHE_NAME)
-      .map(key => caches.delete(key)));
-    await self.clients.claim();
-  })());
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('rsqm-') && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
-
 self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-
-  const isHtml = request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    if (isHtml) {
-      try {
-        const response = await fetch(request, { cache: 'no-store' });
-        if (response && response.ok) cache.put(request, response.clone());
-        return response;
-      } catch (error) {
-        return (await cache.match(request)) || (await cache.match('./index.html')) || Response.error();
-      }
+  event.respondWith(fetch(req).then(response => {
+    if (response && response.ok && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('.webmanifest') || url.pathname.includes('/icons/'))) {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
     }
-
-    const cached = await cache.match(request, { ignoreSearch: true });
-    if (cached) return cached;
-    try {
-      const response = await fetch(request);
-      if (response && response.ok) cache.put(request, response.clone());
-      return response;
-    } catch (error) {
-      return Response.error();
-    }
-  })());
+    return response;
+  }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
 });
